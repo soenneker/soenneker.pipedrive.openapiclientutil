@@ -16,22 +16,22 @@ namespace Soenneker.Pipedrive.OpenApiClientUtil;
 /// <inheritdoc cref="IPipedriveOpenApiClientUtil" />
 public sealed class PipedriveOpenApiClientUtil : IPipedriveOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly SingletonDictionary<PipedriveOpenApiClient> _clients;
     private readonly IConfiguration _configuration;
-    private readonly IPipedriveOpenApiHttpClient _httpClientUtil;
 
     public PipedriveOpenApiClientUtil(IPipedriveOpenApiHttpClient httpClientUtil, IConfiguration configuration)
     {
-        _httpClientUtil = httpClientUtil;
         _configuration = configuration;
-        _clients = new SingletonDictionary<PipedriveOpenApiClient>(CreateClient);
+        _clients = new SingletonDictionary<PipedriveOpenApiClient>();
+        _clients.SetInitialization(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<PipedriveOpenApiClient> CreateClient(string apiKey, CancellationToken token)
+    private static async ValueTask<PipedriveOpenApiClient> CreateClient(IPipedriveOpenApiHttpClient httpClientUtil, string apiKey, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(apiKey, token).NoSync();
+        HttpClient httpClient = await httpClientUtil.Get(apiKey, token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient)
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient)
         {
             BaseUrl = httpClient.BaseAddress!.ToString().TrimEnd('/')
         };
