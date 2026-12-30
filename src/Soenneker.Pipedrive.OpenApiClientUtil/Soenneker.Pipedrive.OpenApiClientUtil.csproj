@@ -44,7 +44,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.Pipedrive.HttpClients" Version="11.0.272" />
+        <PackageReference Include="Soenneker.Pipedrive.HttpClients" Version="11.0.273" />
         <PackageReference Include="Soenneker.Pipedrive.OpenApiClient" Version="11.0.108" />
     </ItemGroup>
 </Project>
